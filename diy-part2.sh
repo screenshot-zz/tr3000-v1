@@ -18,3 +18,18 @@
 
 # Modify hostname
 #sed -i 's/OpenWrt/P3TERX-Router/g' package/base-files/files/bin/config_generate
+
+# ---- 强制 host 编译使用 Clang 18（解决 gn 的 -std=c++23 报错）----
+if [ -x /usr/bin/clang-18 ] && [ -x /usr/bin/clang++-18 ]; then
+    sudo update-alternatives --install /usr/bin/clang   clang   /usr/bin/clang-18   100 || true
+    sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-18 100 || true
+    echo "[diy-part2] clang/clang++ switched to v18"
+else
+    echo "[diy-part2] clang-18 not found, fallback to system default"
+fi
+
+# 同时写入后续 step 的环境变量（保险）
+if [ -n "$GITHUB_ENV" ]; then
+    echo "HOSTCC=/usr/bin/clang-18"  >> "$GITHUB_ENV"
+    echo "HOSTCXX=/usr/bin/clang++-18" >> "$GITHUB_ENV"
+fi
