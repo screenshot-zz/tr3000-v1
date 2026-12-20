@@ -58,10 +58,10 @@ if [ -f "$PATCH_FILE" ]; then
             exit 1
         }
     done
-    find . -name '*.rej' -print -quit | grep -q . && {
+    if find . -name '*.rej' -print -quit | grep -q .; then
         echo "[diy-part2] ERROR: patch left .rej files"
         exit 1
-    }
+    fi
 else
     echo "[diy-part2] ERROR: patch not found: $PATCH_FILE"
     exit 1
