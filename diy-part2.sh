@@ -36,3 +36,15 @@ fi
 
 # 修复 Rust 编译失败：强制关闭 download-ci-llvm
 sed -i 's/$(TARGET_CONFIGURE_ARGS)/--set llvm.download-ci-llvm=false \\\n\t$(TARGET_CONFIGURE_ARGS)/' feeds/packages/lang/rust/Makefile
+
+# --- 修复 tuic-client 因缺少 Cargo.lock 导致的 rustc 版本不兼容 ---
+TUIC_MAKEFILE="feeds/packages/net/tuic-client/Makefile"
+
+# 检查 Makefile 是否存在以及是否已经打过补丁
+if [ -f "$TUIC_MAKEFILE" ] && ! grep -q "cargo update -p parking_lot" "$TUIC_MAKEFILE"; then
+    echo "Patching tuic-client Makefile to lock parking_lot to 0.12.x..."
+
+    # 在 Build/Compile 阶段插入 cargo update 命令
+    # 使用 'sed' 在 'define Build/Compile' 之后插入一行
+    sed -i '/define Build\/Compile/a\\t$(call Build/Compile/Cargo)\n\t( cd $(PKG_BUILD_DIR)/tuic-client && cargo update -p parking_lot --precise 0.12.5 )' "$TUIC_MAKEFILE"
+fi
